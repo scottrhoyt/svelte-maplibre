@@ -13,6 +13,7 @@
     getLngLatContext,
   } from './context.svelte.js';
   import type { MarkerClickInfo } from './types.js';
+  import { flush } from './flush.js';
 
   interface Props {
     /** Show the built-in close button. By default the close button will be shown
@@ -321,17 +322,23 @@
   $effect(() => {
     if (!popup) {
       let fullPopupClass = popupClass ? `${popupClass} sv-maplibregl-popup` : 'sv-maplibregl-popup';
-      popup = new maplibregl.Popup({
-        closeButton: actualCloseButton,
-        // We handle this ourselves to improve behavior on mobile.
-        closeOnClick: false,
-        closeOnMove,
-        focusAfterOpen,
-        maxWidth,
-        className: fullPopupClass,
-        anchor,
-        offset,
-      });
+      // flush() the options: MapLibre merges them over its own defaults with a
+      // `for...in` copy, which enumerates explicitly-undefined keys, so an unset
+      // `maxWidth` would OVERWRITE the default `'240px'` rather than fall back
+      // to it — and with no CSS fallback the popup then grows to its content.
+      popup = new maplibregl.Popup(
+        flush({
+          closeButton: actualCloseButton,
+          // We handle this ourselves to improve behavior on mobile.
+          closeOnClick: false,
+          closeOnMove,
+          focusAfterOpen,
+          maxWidth,
+          className: fullPopupClass,
+          anchor,
+          offset,
+        })
+      );
 
       popupElement = popup.getElement();
 

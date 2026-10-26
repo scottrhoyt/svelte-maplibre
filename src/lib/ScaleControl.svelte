@@ -2,6 +2,7 @@
   import { getMapContext } from './context.svelte.js';
   import * as maplibregl from 'maplibre-gl';
   import { onDestroy } from 'svelte';
+  import { flush } from './flush.js';
 
   const { map, loaded } = $derived(getMapContext());
 
@@ -16,10 +17,14 @@
   let control: maplibregl.ScaleControl | undefined = $state();
   $effect(() => {
     if (map && !control) {
-      control = new maplibregl.ScaleControl({
-        maxWidth,
-        unit,
-      });
+      // flush() the options, as GeolocateControl does: an unset `maxWidth`
+      // would otherwise overwrite MapLibre's default `100` with undefined.
+      control = new maplibregl.ScaleControl(
+        flush({
+          maxWidth,
+          unit,
+        })
+      );
       map.addControl(control, position);
     }
   });

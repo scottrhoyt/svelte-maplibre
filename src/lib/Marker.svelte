@@ -9,6 +9,7 @@
   } from './types';
   import type { Feature, Point } from 'geojson';
   import type { Action } from 'svelte/action';
+  import { flush } from './flush.js';
 
   type MarkerClickInfoFeature = GenMarkerClickInfoFeature<FEATURE>;
 
@@ -81,14 +82,19 @@
     $effect.pre(() => {
       if (!map || marker.value) return;
 
-      marker.value = new maplibregl.Marker({
-        element: node,
-        rotation,
-        draggable,
-        offset,
-        anchor,
-        opacity: opacity.toString(),
-      })
+      // flush() the options, as DefaultMarker does: MapLibre's Marker reads
+      // `offset`/`anchor` through `||` fallbacks today, so an explicit undefined
+      // is harmless only by luck.
+      marker.value = new maplibregl.Marker(
+        flush({
+          element: node,
+          rotation,
+          draggable,
+          offset,
+          anchor,
+          opacity: opacity.toString(),
+        })
+      )
         .setLngLat(lngLat)
         .addTo(map!);
       markerProp = marker.value;
