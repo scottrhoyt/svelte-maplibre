@@ -16,6 +16,7 @@
   import {
     boundsEqual,
     convertBoundsToUserFormat,
+    isReportedBounds,
     type CustomImageSpec,
     type MapMoveEvent,
     type StyleLoadEvent,
@@ -383,7 +384,7 @@
       zoom = ev.target.getZoom();
       pitch = ev.target.getPitch();
       bearing = ev.target.getBearing();
-      bounds = convertBoundsToUserFormat(ev.target.getBounds(), bounds);
+      bounds = reportedBounds = convertBoundsToUserFormat(ev.target.getBounds(), bounds);
       onmoveend?.(ev);
       if (hash) {
         let location = new URL(window.location.href.replace(/(#.+)?$/, getViewportHash(ev.target)));
@@ -586,8 +587,17 @@
     }
   });
 
+  // The viewport `moveend` last wrote back into `bounds`. Plain, not state:
+  // the effect below only reads it.
+  let reportedBounds: LngLatBoundsLike | undefined;
+
   $effect(() => {
-    if (bounds) {
+    // A viewport the map reported is never fitted back onto it: `getBounds()`
+    // drifts past `boundsEqual`'s tolerance by the next flush, and the refit
+    // applies `fitBoundsOptions`, so a padded map zoomed out of its own
+    // viewport after every move (`isReportedBounds`). Bounds the host passes
+    // are fitted as before.
+    if (bounds && !isReportedBounds(bounds, reportedBounds)) {
       const { equal, bounds: newBounds } = boundsEqual(bounds, map?.getBounds());
       if (!equal) {
         map?.fitBounds(newBounds, fitBoundsOptions);

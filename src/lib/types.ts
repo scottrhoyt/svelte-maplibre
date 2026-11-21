@@ -160,6 +160,32 @@ export function boundsEqual(
   return { equal: true, bounds: paramBounds };
 }
 
+/**
+ * Whether `param` is the viewport the map itself last reported (on `moveend`)
+ * rather than bounds the host asked for. Compared by value, not identity:
+ * Svelte may hand the effect a proxy of the array it was assigned.
+ *
+ * The `bounds` effect must never fit a reported viewport back onto the map.
+ * `getBounds()` is not stable to `boundsEqual`'s 1e-6° between `moveend` and
+ * the effect's flush (observed: centre and zoom unchanged, a corner moved
+ * 1.3e-6° at zoom 14, a fraction of a pixel), and the refit applies
+ * `fitBoundsOptions`, so a padded host's map zooms OUT of its own viewport
+ * and its frame is lost.
+ */
+export function isReportedBounds(
+  param: LngLatBoundsLike,
+  reported: LngLatBoundsLike | undefined
+): boolean {
+  if (reported === undefined) return false;
+  const [a, b] = [LngLatBounds.convert(param), LngLatBounds.convert(reported)];
+  return (
+    a.getWest() === b.getWest() &&
+    a.getSouth() === b.getSouth() &&
+    a.getEast() === b.getEast() &&
+    a.getNorth() === b.getNorth()
+  );
+}
+
 export function convertBoundsToUserFormat(
   bounds: LngLatBounds,
   param: LngLatBoundsLike | undefined
