@@ -1,4 +1,3 @@
-import adapter from '@sveltejs/adapter-vercel';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vitest/config';
@@ -12,7 +11,6 @@ export default defineConfig({
     // it (Kit 3's own suggested fix, `module_removed_lib`).
     sveltekit({
       preprocess: [vitePreprocess()],
-      adapter: adapter(),
       alias: {
         $lib: './src/lib',
         $site: './src/site',

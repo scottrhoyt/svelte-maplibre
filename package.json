@@ -95,7 +95,6 @@
     "@lucide/svelte": "^1.17.0",
     "@mapbox/mapbox-gl-draw": "^1.5.0",
     "@playwright/test": "^1.62.0",
-    "@sveltejs/adapter-vercel": "^7.0.5",
     "@sveltejs/kit": "^3.4.1",
     "@sveltejs/package": "^2.5.7",
     "@sveltejs/vite-plugin-svelte": "^7.1.2",
